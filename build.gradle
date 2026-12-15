@@ -1,16 +1,11 @@
 plugins {
     id 'java-library'
-    id 'maven-publish'
+    id 'com.vanniktech.maven.publish' version '0.34.0'
     id 'com.diffplug.spotless' version '7.0.2'
 }
 
 repositories {
     mavenCentral()
-}
-
-java {
-    withSourcesJar()
-    withJavadocJar()
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -27,42 +22,35 @@ test {
     useJUnitPlatform()
 }
 
-publishing {
-    publications {
-        maven(MavenPublication) {
-            from components.java
-            pom {
-                name = 'jfuzzysearch'
-                description = 'N-gram fuzzy search and in-memory string filtering for Java'
-                url = 'https://github.com/lincketheo/jfuzzysearch'
-                licenses {
-                    license {
-                        name = 'The Apache License, Version 2.0'
-                        url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
-                    }
-                }
-                developers {
-                    developer {
-                        id = 'lincketheo'
-                        name = 'Theo Lincke'
-                    }
-                }
-                scm {
-                    url = 'https://github.com/lincketheo/jfuzzysearch'
-                    connection = 'scm:git:https://github.com/lincketheo/jfuzzysearch.git'
-                    developerConnection = 'scm:git:ssh://git@github.com/lincketheo/jfuzzysearch.git'
-                }
+// Publishes to Maven Central (Central Portal). Adds sources and javadoc jars.
+// Credentials and signing key come from ~/.gradle/gradle.properties or
+// ORG_GRADLE_PROJECT_* env vars: mavenCentralUsername, mavenCentralPassword,
+// signingInMemoryKey, signingInMemoryKeyPassword.
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
+    coordinates(group.toString(), 'jfuzzysearch', version.toString())
+    pom {
+        name = 'jfuzzysearch'
+        description = 'N-gram fuzzy search and in-memory string filtering for Java'
+        url = 'https://github.com/lincketheo/jfuzzysearch'
+        licenses {
+            license {
+                name = 'The Apache License, Version 2.0'
+                url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
             }
         }
-    }
-    repositories {
-        maven {
-            name = 'GitHubPackages'
-            url = uri('https://maven.pkg.github.com/lincketheo/jfuzzysearch')
-            credentials {
-                username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-                password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
+        developers {
+            developer {
+                id = 'lincketheo'
+                name = 'Theo Lincke'
+                url = 'https://github.com/lincketheo'
             }
+        }
+        scm {
+            url = 'https://github.com/lincketheo/jfuzzysearch'
+            connection = 'scm:git:https://github.com/lincketheo/jfuzzysearch.git'
+            developerConnection = 'scm:git:ssh://git@github.com/lincketheo/jfuzzysearch.git'
         }
     }
 }

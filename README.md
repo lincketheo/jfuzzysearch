@@ -6,17 +6,11 @@ filtering lists. Java 17+, no dependencies.
 
 ```groovy
 repositories {
-    maven {
-        url = uri('https://maven.pkg.github.com/lincketheo/jfuzzysearch')
-        credentials { // GitHub Packages needs a token with read:packages
-            username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-            password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
-        }
-    }
+    mavenCentral()
 }
 
 dependencies {
-    implementation 'com.theolincke:jfuzzysearch:0.1.1'
+    implementation 'com.theolincke:jfuzzysearch:0.1.2'
 }
 ```
 
