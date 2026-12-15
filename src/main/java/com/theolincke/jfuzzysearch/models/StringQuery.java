@@ -1,5 +1,6 @@
 package com.theolincke.jfuzzysearch.models;
 
+import com.theolincke.jfuzzysearch.stringfilter.compiler.StringQueryCompiler;
 import java.util.*;
 
 public record StringQuery(
@@ -15,6 +16,15 @@ public record StringQuery(
         List<String> notRegex,
         List<String> fuzzyLike,
         Boolean caseSensitive) {
+
+    /**
+     * Compile a query string such as {@code jon -smith "Jane Doe" admin* /^[A-Z]/} into a {@link StringQuery}.
+     * A null or blank string gives an empty query that matches everything.
+     */
+    public static StringQuery compile(String query) {
+        return StringQueryCompiler.compile(query);
+    }
+
     public static StringQuery fuzzy(String[] tokens) {
         return StringQuery.builder()
                 .fuzzyLike(new ArrayList<>(Arrays.asList(tokens)))

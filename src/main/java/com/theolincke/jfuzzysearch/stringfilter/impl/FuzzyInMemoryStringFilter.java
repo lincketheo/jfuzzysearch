@@ -1,8 +1,8 @@
 package com.theolincke.jfuzzysearch.stringfilter.impl;
 
 import com.theolincke.jfuzzysearch.FuzzySearcher;
+import com.theolincke.jfuzzysearch.StringFilter;
 import com.theolincke.jfuzzysearch.models.StringQuery;
-import com.theolincke.jfuzzysearch.stringfilter.InMemoryStringFilter;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Function;
@@ -13,14 +13,15 @@ import java.util.regex.Pattern;
  * A Fuzzy Detection Filter will use a fuzzy searcher to filter entries - every time entries are reset, the filter also
  * resets All methods are thread safe
  */
-public class FuzzyInMemoryStringFilter<T> extends InMemoryStringFilter<T> {
+public class FuzzyInMemoryStringFilter<T> implements StringFilter<T> {
+    private final Function<T, String> mGetFilterText;
     private final Supplier<FuzzySearcher> mCreateSearcher;
     private FuzzySearcher mSearcher = null;
     private List<T> mEntries = List.of();
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
     public FuzzyInMemoryStringFilter(Supplier<FuzzySearcher> createSearcher, Function<T, String> getQueryText) {
-        super(getQueryText);
+        mGetFilterText = getQueryText;
         mCreateSearcher = createSearcher;
     }
 

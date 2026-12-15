@@ -1,19 +1,14 @@
 jfuzzysearch
 ============
 
-N-gram fuzzy search with match highlighting, plus an in-memory string
-filter with a small query language. No runtime dependencies. Java 21+.
-
-## Dependency
-
-Published to GitHub Packages. Reading from GitHub Packages needs a GitHub
-token with `read:packages`, even for public packages.
+Fuzzy search with match highlighting, and a small query language for
+filtering lists. Java 17+, no dependencies.
 
 ```groovy
 repositories {
     maven {
         url = uri('https://maven.pkg.github.com/lincketheo/jfuzzysearch')
-        credentials {
+        credentials { // GitHub Packages needs a token with read:packages
             username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
             password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
         }
@@ -21,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.theolincke:jfuzzysearch:0.1.0'
+    implementation 'com.theolincke:jfuzzysearch:0.1.1'
 }
 ```
 
@@ -29,73 +24,60 @@ dependencies {
 
 ```java
 import com.theolincke.jfuzzysearch.FuzzySearcher;
-import com.theolincke.jfuzzysearch.impl.NGramFuzzySearcher;
-import com.theolincke.jfuzzysearch.models.StringMatchResult;
 
-FuzzySearcher searcher = new NGramFuzzySearcher(); // Levenshtein, trigrams
-
+FuzzySearcher searcher = FuzzySearcher.createDefault();
 searcher.addDocument("hello world");
 searcher.addDocument("yellow bird");
 
-for (StringMatchResult r : searcher.search("helo")) {
-    r.index();                         // insertion order of the document
-    r.text();                          // original document
-    r.score();                         // 0.0 - 1.0, results sorted best first
-    r.matches();                       // List<IntRange> of matched chars
-    r.getHighlightedText("[", "]");    // "[he]l[l]o w[o]rld"
-    r.getSegments();                   // [no-match, match, no-match, ...]
+for (var r : searcher.search("helo wrld")) {
+    r.text();                       // "hello world"
+    r.score();                      // 0.0 - 1.0, best first
+    r.getHighlightedText("[", "]"); // "[he]l[lo] [w]o[rld]"
 }
 ```
 
-- Matching is case-insensitive.
-- A multi-word query only returns documents that match every word.
-- An empty query returns all documents with score 1.
+## Query language
 
-Custom configuration:
+A query string compiles into a `StringQuery`:
+
+| Query        | Matches text that                  |
+|--------------|------------------------------------|
+| `jon`        | fuzzy matches `jon`                |
+| `+foo`       | contains `foo`                     |
+| `-foo`       | does not contain `foo`             |
+| `"Jane Doe"` | is exactly `Jane Doe`              |
+| `-"Jane"`    | is not exactly `Jane`              |
+| `foo*`       | starts with `foo`                  |
+| `*.com`      | ends with `.com`                   |
+| `-temp*`     | does not start with `temp`         |
+| `/^[A-Z]/`   | matches the regex                  |
+| `-/debug/`   | does not match the regex           |
+
+Different kinds of terms must all match. Terms of the same kind match if
+any one does, so `+apple +banana` means apple *or* banana. Fuzzy words
+are the exception: every word has to match. Matching ignores case,
+except for regexes.
+
+Use it to filter a list with `StringFilter`:
 
 ```java
-new NGramFuzzySearcher(
-    new LevenshteinStringDistance(), // any StringDistance implementation
-    3                                // n-gram size
-);
+import com.theolincke.jfuzzysearch.StringFilter;
+
+StringFilter<Person> filter = StringFilter.create(Person::name);
+filter.setEntries(people);
+var hits = filter.getEntries("jon -smith");
 ```
 
-Implement `StringDistance` to plug in another similarity metric.
-
-## String filter
-
-Filter a list of objects by a text query.
+Or compile it yourself:
 
 ```java
-import com.theolincke.jfuzzysearch.impl.NGramFuzzySearcher;
-import com.theolincke.jfuzzysearch.stringfilter.InMemoryStringFilter;
-import com.theolincke.jfuzzysearch.stringfilter.impl.FuzzyInMemoryStringFilter;
+import com.theolincke.jfuzzysearch.models.StringQuery;
 
-InMemoryStringFilter<Person> filter =
-    new FuzzyInMemoryStringFilter<>(NGramFuzzySearcher::new, Person::name);
-
-filter.setEntries(people);                       // rebuilds the index
-List<Person> hits = filter.getEntries("jon -smith");
+StringQuery q = StringQuery.compile("jon -smith admin*");
+q.fuzzyLike();   // [jon]
+q.notContains(); // [smith]
+q.like();        // [admin%]
 ```
-
-Query syntax (terms combine with AND):
-
-| Query            | Meaning               |
-|------------------|-----------------------|
-| `jon`            | fuzzy match           |
-| `+foo`           | contains              |
-| `-foo`           | does not contain      |
-| `"foo bar"`      | quoted phrase         |
-| `foo*`, `*.com`  | wildcard              |
-| `/^[A-Z]/`       | regex                 |
-| `-/debug/`       | does not match regex  |
-
-`FuzzyInMemoryStringFilter` is thread safe.
-
-## Publishing
-
-Create a GitHub release with tag `vX.Y.Z`. The `Publish` workflow
-publishes version `X.Y.Z` to GitHub Packages.
 
 ## License
 

@@ -1,5 +1,6 @@
 package com.theolincke.jfuzzysearch;
 
+import com.theolincke.jfuzzysearch.impl.LevenshteinStringDistance;
 import com.theolincke.jfuzzysearch.models.StringSimilarityResult;
 
 /**
@@ -7,6 +8,13 @@ import com.theolincke.jfuzzysearch.models.StringSimilarityResult;
  * strings.
  */
 public interface StringDistance {
+
+    /**
+     * Levenshtein (edit distance) similarity, normalized to 0.0 - 1.0.
+     */
+    static StringDistance levenshtein() {
+        return new LevenshteinStringDistance();
+    }
 
     /**
      * Compute the similarity between two strings
