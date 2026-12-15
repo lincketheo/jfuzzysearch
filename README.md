@@ -21,16 +21,16 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.lincketheo:jfuzzysearch:0.1.0'
+    implementation 'com.theolincke:jfuzzysearch:0.1.0'
 }
 ```
 
 ## Fuzzy search
 
 ```java
-import io.github.lincketheo.jfuzzysearch.FuzzySearcher;
-import io.github.lincketheo.jfuzzysearch.impl.NGramFuzzySearcher;
-import io.github.lincketheo.jfuzzysearch.models.StringMatchResult;
+import com.theolincke.jfuzzysearch.FuzzySearcher;
+import com.theolincke.jfuzzysearch.impl.NGramFuzzySearcher;
+import com.theolincke.jfuzzysearch.models.StringMatchResult;
 
 FuzzySearcher searcher = new NGramFuzzySearcher(); // Levenshtein, trigrams
 
@@ -56,7 +56,6 @@ Custom configuration:
 ```java
 new NGramFuzzySearcher(
     new LevenshteinStringDistance(), // any StringDistance implementation
-    0,                               // minSimilarity (currently unused)
     3                                // n-gram size
 );
 ```
@@ -68,9 +67,9 @@ Implement `StringDistance` to plug in another similarity metric.
 Filter a list of objects by a text query.
 
 ```java
-import io.github.lincketheo.jfuzzysearch.impl.NGramFuzzySearcher;
-import io.github.lincketheo.jfuzzysearch.stringfilter.InMemoryStringFilter;
-import io.github.lincketheo.jfuzzysearch.stringfilter.impl.FuzzyInMemoryStringFilter;
+import com.theolincke.jfuzzysearch.impl.NGramFuzzySearcher;
+import com.theolincke.jfuzzysearch.stringfilter.InMemoryStringFilter;
+import com.theolincke.jfuzzysearch.stringfilter.impl.FuzzyInMemoryStringFilter;
 
 InMemoryStringFilter<Person> filter =
     new FuzzyInMemoryStringFilter<>(NGramFuzzySearcher::new, Person::name);
@@ -97,3 +96,7 @@ Query syntax (terms combine with AND):
 
 Create a GitHub release with tag `vX.Y.Z`. The `Publish` workflow
 publishes version `X.Y.Z` to GitHub Packages.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

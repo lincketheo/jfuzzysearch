@@ -1,6 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
+    id 'com.diffplug.spotless' version '7.0.2'
 }
 
 repositories {
@@ -34,6 +35,12 @@ publishing {
                 name = 'jfuzzysearch'
                 description = 'N-gram fuzzy search and in-memory string filtering for Java'
                 url = 'https://github.com/lincketheo/jfuzzysearch'
+                licenses {
+                    license {
+                        name = 'The Apache License, Version 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                    }
+                }
                 developers {
                     developer {
                         id = 'lincketheo'
@@ -58,6 +65,24 @@ publishing {
             }
         }
     }
+}
+
+spotless {
+    // Do not fail `./gradlew build` on formatting. Run `./gradlew spotlessCheck` to check.
+    enforceCheck = false
+    java {
+        target 'src/**/*.java'
+        palantirJavaFormat()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
+tasks.register('format') {
+    group = 'formatting'
+    description = 'Formats all Java sources (alias for spotlessApply).'
+    dependsOn 'spotlessApply'
 }
 
 javadoc {
