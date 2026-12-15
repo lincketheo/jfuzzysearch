@@ -1,0 +1,65 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+            pom {
+                name = 'jfuzzysearch'
+                description = 'N-gram fuzzy search and in-memory string filtering for Java'
+                url = 'https://github.com/lincketheo/jfuzzysearch'
+                developers {
+                    developer {
+                        id = 'lincketheo'
+                        name = 'Theo Lincke'
+                    }
+                }
+                scm {
+                    url = 'https://github.com/lincketheo/jfuzzysearch'
+                    connection = 'scm:git:https://github.com/lincketheo/jfuzzysearch.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/lincketheo/jfuzzysearch.git'
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'GitHubPackages'
+            url = uri('https://maven.pkg.github.com/lincketheo/jfuzzysearch')
+            credentials {
+                username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
+                password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
+            }
+        }
+    }
+}
+
+javadoc {
+    options.addStringOption('Xdoclint:all,-missing', '-quiet')
+}
